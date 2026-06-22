@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Personal Profile</title>
+    <title>Personal Profile · Reymark Boado</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <style>
@@ -57,7 +57,6 @@
             margin: 0 auto;
         }
 
-        /* scrollbar etc. */
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -214,30 +213,11 @@
         .about-text p:last-child {
             margin-bottom: 0;
         }
+        /* We removed stats because profile.stats was undefined – you can add it back if you like */
         .about-stats {
             display: flex;
             flex-direction: column;
             gap: 1rem;
-        }
-        .stat-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.75rem 1rem;
-            background: var(--bg);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            transition: background var(--transition), border var(--transition);
-        }
-        .stat-item .label {
-            color: var(--text-secondary);
-            font-weight: 500;
-            font-size: 0.95rem;
-        }
-        .stat-item .value {
-            font-weight: 700;
-            color: var(--accent);
-            font-size: 1.1rem;
         }
 
         .skill-tag {
@@ -425,7 +405,6 @@
             text-decoration: underline;
         }
 
-        /* dark mode toggle button */
         .theme-toggle {
             position: fixed;
             top: 1.5rem;
@@ -513,7 +492,6 @@
             }
         }
 
-        /* fade-in animation */
         .fade-in {
             opacity: 0;
             transform: translateY(20px);
@@ -571,7 +549,7 @@
                 'Front-End': ['HTML', 'CSS', 'JavaScript', 'React'],
             },
             timeline: [{
-                year: '2023 – Present'
+                year: '2023 – Present',
                 title: 'BS Computer Science',
                 subtitle: 'Don Mariano Marcos Memorial State University',
             }, {
@@ -587,19 +565,21 @@
                 icon: 'fas fa-palette',
                 title: 'School Analytics System',
                 description: 'Essiest record system for teachers',
+                tags: ['React', 'Node.js', 'MongoDB']
             }, {
                 icon: 'fas fa-mobile-alt',
                 title: 'Attendance Tracking System with Finger Print',
                 description: 'For better attendance checking',
-                tags: ['Arduino', 'IoT', 'c language',
-            },{          
+                tags: ['Arduino', 'IoT', 'C language']
+            }, {
+                icon: 'fas fa-globe',
                 title: 'Portfolio Website',
-                description: 'A passion project showcasing baseball content with a clean, modern design. Built with modern web technologies.',
+                description: 'A passion project showcasing personal content with a clean, modern design.',
                 tags: ['React', 'Vercel', 'Render']
             }],
             contact: {
                 email: 'boadoreymark2@gmail.com',
-                phone: '09382711609',
+                phone: '09382711609'
             }
         };
 
@@ -607,12 +587,11 @@
         function render() {
             const app = document.getElementById('app');
 
-            // Helper to create element with innerHTML
-            function el(tag, className = '', inner = '') {
-                const e = document.createElement(tag);
-                if (className) e.className = className;
-                e.innerHTML = inner;
-                return e;
+            function createElement(tag, className = '', inner = '') {
+                const el = document.createElement(tag);
+                if (className) el.className = className;
+                el.innerHTML = inner;
+                return el;
             }
 
             const container = document.createDocumentFragment();
@@ -620,3 +599,214 @@
             // ── Hero ──
             const hero = document.createElement('header');
             hero.className = 'hero fade-in';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'hero-avatar';
+            avatar.textContent = profile.initials;
+
+            const heroContent = document.createElement('div');
+            heroContent.className = 'hero-content';
+            heroContent.innerHTML = `
+                <h1>Hi, I'm <span>${profile.name}</span></h1>
+                <p class="tagline">${profile.title}</p>
+                <p class="bio">${profile.bio}</p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+                    <a href="#contact" class="btn-primary">Let's Talk</a>
+                    <div class="hero-social">
+                        ${profile.social.map(s => `<a href="${s.url}" aria-label="social"><i class="${s.icon}"></i></a>`).join('')}
+                    </div>
+                </div>
+            `;
+
+            hero.appendChild(avatar);
+            hero.appendChild(heroContent);
+            container.appendChild(hero);
+
+            // ── About ──
+            const aboutSection = document.createElement('section');
+            aboutSection.id = 'about';
+            aboutSection.className = 'fade-in';
+            const aboutTitle = createElement('h2', 'section-title', `<i class="fas fa-user"></i> About Me`);
+            const aboutGrid = document.createElement('div');
+            aboutGrid.className = 'about-grid';
+
+            const aboutText = document.createElement('div');
+            aboutText.className = 'card about-text';
+            aboutText.innerHTML = profile.about.map(p => `<p>${p}</p>`).join('') +
+                `<p><i class="fas fa-map-pin" style="color: var(--accent); margin-right: 0.4rem;"></i> Based in <strong>${profile.location}</strong></p>`;
+
+            // Stats – we skip because no stats data, but we keep the grid balanced with a placeholder
+            const statsBox = document.createElement('div');
+            statsBox.className = 'about-stats';
+            // You can add stats here later if you want. For now, we leave empty.
+
+            aboutGrid.appendChild(aboutText);
+            aboutGrid.appendChild(statsBox);
+            aboutSection.appendChild(aboutTitle);
+            aboutSection.appendChild(aboutGrid);
+            container.appendChild(aboutSection);
+
+            // ── Skills ──
+            const skillsSection = document.createElement('section');
+            skillsSection.id = 'skills';
+            skillsSection.className = 'fade-in';
+            const skillsTitle = createElement('h2', 'section-title', `<i class="fas fa-cog"></i> Skills & Expertise`);
+            const skillsCard = document.createElement('div');
+            skillsCard.className = 'card';
+
+            for (const [category, items] of Object.entries(profile.skills)) {
+                const group = document.createElement('div');
+                group.className = 'skills-group';
+                const heading = document.createElement('h4');
+                heading.textContent = category;
+                const tagsContainer = document.createElement('div');
+                tagsContainer.className = 'tags';
+                items.forEach(skill => {
+                    const tag = document.createElement('span');
+                    tag.className = 'skill-tag';
+                    tag.textContent = skill;
+                    tagsContainer.appendChild(tag);
+                });
+                group.appendChild(heading);
+                group.appendChild(tagsContainer);
+                skillsCard.appendChild(group);
+            }
+
+            skillsSection.appendChild(skillsTitle);
+            skillsSection.appendChild(skillsCard);
+            container.appendChild(skillsSection);
+
+            // ── Timeline ──
+            const timelineSection = document.createElement('section');
+            timelineSection.id = 'experience';
+            timelineSection.className = 'fade-in';
+            const timelineTitle = createElement('h2', 'section-title', `<i class="fas fa-briefcase"></i> Education`);
+            const timelineCard = document.createElement('div');
+            timelineCard.className = 'card';
+            const timelineContainer = document.createElement('div');
+            timelineContainer.className = 'timeline';
+
+            profile.timeline.forEach(item => {
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'timeline-item';
+                timelineItem.innerHTML = `
+                    <span class="year">${item.year}</span>
+                    <div class="content">
+                        <h3>${item.title}</h3>
+                        <div class="sub">${item.subtitle}</div>
+                        ${item.description ? `<p>${item.description}</p>` : ''}
+                    </div>
+                `;
+                timelineContainer.appendChild(timelineItem);
+            });
+
+            timelineCard.appendChild(timelineContainer);
+            timelineSection.appendChild(timelineTitle);
+            timelineSection.appendChild(timelineCard);
+            container.appendChild(timelineSection);
+
+            // ── Projects ──
+            const projectsSection = document.createElement('section');
+            projectsSection.id = 'projects';
+            projectsSection.className = 'fade-in';
+            const projectsTitle = createElement('h2', 'section-title', `<i class="fas fa-code"></i> Projects`);
+            const projectsGrid = document.createElement('div');
+            projectsGrid.className = 'grid-3';
+
+            profile.projects.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'project-card';
+                const tagsHtml = (project.tags || []).map(tag => `<span>${tag}</span>`).join('');
+                card.innerHTML = `
+                    <div class="icon"><i class="${project.icon || 'fas fa-project-diagram'}"></i></div>
+                    <h3>${project.title}</h3>
+                    <p>${project.description}</p>
+                    <div class="tags">${tagsHtml}</div>
+                `;
+                projectsGrid.appendChild(card);
+            });
+
+            projectsSection.appendChild(projectsTitle);
+            projectsSection.appendChild(projectsGrid);
+            container.appendChild(projectsSection);
+
+            // ── Contact ──
+            const contactSection = document.createElement('section');
+            contactSection.id = 'contact';
+            contactSection.className = 'fade-in';
+            const contactTitle = createElement('h2', 'section-title', `<i class="fas fa-envelope"></i> Get in Touch`);
+            const contactGrid = document.createElement('div');
+            contactGrid.className = 'contact-grid';
+
+            const contactCard = document.createElement('div');
+            contactCard.className = 'card';
+            contactCard.innerHTML = `
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Feel free to reach out – I'd love to connect!</p>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <a href="mailto:${profile.contact.email}" class="contact-info-item">
+                        <i class="fas fa-envelope"></i>
+                        <div class="info">
+                            <span class="label">Email</span>
+                            <span class="value">${profile.contact.email}</span>
+                        </div>
+                    </a>
+                    <a href="tel:${profile.contact.phone}" class="contact-info-item">
+                        <i class="fas fa-phone"></i>
+                        <div class="info">
+                            <span class="label">Phone</span>
+                            <span class="value">${profile.contact.phone}</span>
+                        </div>
+                    </a>
+                </div>
+            `;
+
+            const contactCTA = document.createElement('div');
+            contactCTA.className = 'card';
+            contactCTA.style.display = 'flex';
+            contactCTA.style.flexDirection = 'column';
+            contactCTA.style.justifyContent = 'center';
+            contactCTA.style.alignItems = 'center';
+            contactCTA.style.textAlign = 'center';
+            contactCTA.innerHTML = `
+                <i class="fas fa-paper-plane" style="font-size: 2.5rem; color: var(--accent); margin-bottom: 0.75rem;"></i>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.25rem;">Let's work together</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1.25rem;">I'm open to collaborations and opportunities.</p>
+                <a href="mailto:${profile.contact.email}" class="btn-primary">
+                    <i class="fas fa-paper-plane" style="margin-right: 0.5rem;"></i> Send a Message
+                </a>
+            `;
+
+            contactGrid.appendChild(contactCard);
+            contactGrid.appendChild(contactCTA);
+            contactSection.appendChild(contactTitle);
+            contactSection.appendChild(contactGrid);
+            container.appendChild(contactSection);
+
+            // ── Footer ──
+            const footer = document.createElement('footer');
+            footer.className = 'footer';
+            footer.innerHTML = `
+                &copy; 2026 <a href="#">${profile.name}</a> &middot; Built with <i class="fas fa-heart" style="color: var(--accent);"></i> &middot; All rights reserved.
+            `;
+            container.appendChild(footer);
+
+            app.appendChild(container);
+        }
+
+        render();
+
+        // ─── THEME TOGGLE ─────────────────────────────────────
+        const toggleBtn = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+        let darkMode = false;
+
+        toggleBtn.addEventListener('click', () => {
+            darkMode = !darkMode;
+            document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+            themeLabel.textContent = darkMode ? 'Light' : 'Dark';
+            toggleBtn.querySelector('i').className = darkMode ? 'fas fa-sun' : 'fas fa-moon';
+        });
+    </script>
+</body>
+</html>
+      
